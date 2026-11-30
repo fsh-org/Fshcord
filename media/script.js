@@ -526,7 +526,7 @@ function renderMessage(content, author, m) {
     ${m.thread?`<div class="thread">
       <span>${sanitizeHTML(m.thread.name)} · ${m.thread.message_count} messages</span>
     </div>`:''}
-    ${author.guild_id?(server = window.data.servers.find(srv=>srv.id===author.guild_id), channel = server.channels.find(ch=>ch.id===author.channel_id), server&&channel?`<button class="forward-footer" onclick="switchChannel('${author.guild_id}',false);switchMessage('${author.channel_id}',${channel.type})">${sanitizeHTML(server.properties.name)} ›</button>`:''):''}
+    ${author.guild_id?(server = window.data.servers.find(srv=>srv.id===author.guild_id), channel = server?server.channels.find(ch=>ch.id===author.channel_id):null, server&&channel?`<button class="forward-footer" onclick="switchChannel('${author.guild_id}',false);switchMessage('${author.channel_id}',${channel.type})">${sanitizeHTML(server.properties.name)} ›</button>`:''):''}
     ${getFlags(m.flags, messageFlags).EPHEMERAL?`<span>Only you can see this · <button style="font-weight:normal;padding:2px;border:none;border-radius:0.25rem;" onclick="window.data.messageCache[window.data.currentChannel]=window.data.messageCache[window.data.currentChannel].filter(msg=>msg.id!=='${m.id}');switchMessage(window.data.currentChannel,window.data.currentChannelType)">Delete this message</button></span>`:''}
   </span>
 </div>`;
@@ -557,23 +557,6 @@ function showMessages(list) {
   `You missed a call from ${getUserDisplay(m.author)}.`) :
 `${getUserDisplay(m.author)} started a call.`, SystemAuthor, m);
     }
-    // User join
-    if (m.type===7) {
-      const messages = ['{author} joined the party.',
-'{author} is here.',
-'Welcome, {author}. We hope you brought pizza.',
-'A wild {author} appeared.',
-'{author} just landed.',
-'{author} just slid into the server.',
-'{author} just showed up!',
-'Welcome {author}. Say hi!',
-'{author} hopped into the server.',
-'Everyone welcome {author}!',
-"Glad you're here, {author}.",
-'Good to see you, {author}.',
-'Yay you made it, {author}!'];
-      return renderMessage(messages[new Date(m.timestamp).getTime()%13].replace('{author}',(getUserDisplay(m.author))), SystemAuthor, m);
-    }
     // AutoMod
     if (m.type===24) {
       m.embeds[m.embeds.findIndex(embed=>embed.type==='auto_moderation_message')].user = m.author;
@@ -586,7 +569,7 @@ function showMessages(list) {
       return `<div>Unhandled message type: ${m.type}</div>`;
     }
     let auth = m.author;
-    if ([19,20,23].includes(m.type)) {
+    if ([19,20,23].includes(m.type)||systemMessages[a[i+1]?.type.toString()]) {
       auth.hide = false;
     } else {
       if (a[i+1]?.author?.id===auth.id) {

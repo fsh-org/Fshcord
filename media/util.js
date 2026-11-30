@@ -209,6 +209,20 @@ const systemMessages = {
   '4': `{getUserDisplay(m.author)} changed the {[15,16].includes(channelType) ? "post title" : "channel name"}: {m.content}`,
   '5': `{getUserDisplay(m.author)} changed the channel icon.`,
   '6': `{getUserDisplay(m.author)} pinned a message to this channel.`,
+  '7': `{{systemMessages['7.'+(new Date(m.timestamp).getTime()%13)]}}`,
+  '7.0': `{getUserDisplay(m.author)} joined the party.`,
+  '7.1': `{getUserDisplay(m.author)} is here.`,
+  '7.2': `Welcome, {getUserDisplay(m.author)}. We hope you brought pizza.`,
+  '7.3': `A wild {getUserDisplay(m.author)} appeared.`,
+  '7.4': `{getUserDisplay(m.author)} just landed.`,
+  '7.5': `{getUserDisplay(m.author)} just slid into the server.`,
+  '7.6': `{getUserDisplay(m.author)} just showed up!`,
+  '7.7': `Welcome {getUserDisplay(m.author)}. Say hi!`,
+  '7.8': `{getUserDisplay(m.author)} hopped into the server.`,
+  '7.9': `Everyone welcome {getUserDisplay(m.author)}!`,
+  '7.10': `Glad you're here, {getUserDisplay(m.author)}.`,
+  '7.11': `Good to see you, {getUserDisplay(m.author)}.`,
+  '7.12': `Yay you made it, {getUserDisplay(m.author)}!`,
   '8': `{getUserDisplay(m.author)} just boosted the server{m.content.length?' {{m.content}} times':''}!`,
   '12': `{getUserDisplay(m.author)} has added {m.content} to this channel. Its most important updates will show up here.`,
   '14': `This server has been removed from Server Discovery because it no longer passes all the requirements. Check Server Settings for more details.`,
@@ -228,7 +242,10 @@ const systemMessages = {
   '46': `{getUserDisplay(m.author)}'s poll {m.embeds[0].fields[0].value} has closed.`,
   '55': `{getUserDisplay(m.author)} activated HD Splash Potion`,
   '63': `{getUserDisplay(m.author)} added a new emoji, {m.content} :{m.content.split(':')[1]}:`,
-  '69': `{m.guild_space_data.leaderboard.event===2?"New classification comences! Who will win this week with more game days? For now, {{getUserDisplay(window.data.users[m.guild_space_data.leaderboard.user_id]??window.data.users['1'])}} is on the lead":"{{getUserDisplay(window.data.users[m.guild_space_data.leaderboard.user_id]??window.data.users['1'])}} has won this week's competition with {{Math.floor(m.guild_space_data.leaderboard.value/3600000)}} h {{Math.floor(m.guild_space_data.leaderboard.value/60000%60)}} min game time"}`
+  '69': `{{systemMessages['69.'+m.guild_space_data.leaderboard.event]}}`,
+  '69.1': `{getUserDisplay(window.data.users[m.guild_space_data.leaderboard.user_id]??window.data.users['1'])} has won this week's competition with {m.guild_space_data.leaderboard.stat!==1?m.guild_space_data.leaderboard.value+(m.guild_space_data.leaderboard.stat===2?' game days':' unique games')+' and ':''}{Math.floor(m.guild_space_data.leaderboard.secondary_value/3600000)} h {Math.floor(m.guild_space_data.leaderboard.secondary_value/60000%60)} min game time.`,
+  '69.2': `New classification comences! Who will win this week with more {m.guild_space_data.leaderboard.stat===1?'game days':m.guild_space_data.leaderboard.stat===2?'game days':'unique games'}? For now, {getUserDisplay(window.data.users[m.guild_space_data.leaderboard.user_id]??window.data.users['1'])} is on the lead.`,
+  '69.3': `{getUserDisplay(window.data.users[m.guild_space_data.leaderboard.user_id]??window.data.users['1'])} has taken first spot from {getUserDisplay(window.data.users[m.guild_space_data.leaderboard.secondary_user_id]??window.data.users['1'])} with {m.guild_space_data.leaderboard.stat!==1?m.guild_space_data.leaderboard.value+(m.guild_space_data.leaderboard.stat===2?' game days':' unique games')+' and ':''}{Math.floor(m.guild_space_data.leaderboard.secondary_value/3600000)} h {Math.floor(m.guild_space_data.leaderboard.secondary_value/60000%60)} min game time.`
 };
 const dateFormats = {
   t: { timeStyle: 'short' },
