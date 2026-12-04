@@ -425,7 +425,7 @@ class MentionChip extends HTMLElement {
       case 'user':
         icon = '@';
         content = id;
-        if (data.users[id]) content = `@${getUserDisplay(data.users[id])}`;
+        if (data.users[id]) content = getUserDisplay(data.users[id]);
         break;
       case 'role':
         inter = window.data.servers.find(s=>s.id===window.data.currentServer).roles.find(r=>r.id===id);

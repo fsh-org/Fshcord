@@ -69,10 +69,8 @@ smart-media > * {
   object-fit: cover;
 }
 #usermenu .badges {
-  position: absolute;
-  top: 50px;
-  left: 90px;
   display: flex;
+  flex-wrap: wrap;
 }
 #usermenu > .name > b {
   font-size: 125%;

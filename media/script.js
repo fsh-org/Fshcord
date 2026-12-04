@@ -124,16 +124,16 @@ async function showMinifiedProfile(element, user) {
   <div class="avatar">
     <img src="${getUserAvatar((user.user??user).id, (user.user??user).avatar, 80)}" width="80" height="80" draggable="false" loading="lazy" aria-hidden="true" style="border-radius:5rem">
     ${window.data.extra_settings.avatar_deco?`<img src="${getUserDeco((user.user??user)?.avatar_decoration_data?.asset)}" class="decoration" width="100" height="100" draggable="false" loading="lazy" aria-hidden="true" onerror="this.remove()">`:''}
-    <div class="badges">
-      ${user.user?'':'<img src="/media/icon/limited.svg" width="25" height="25" draggable="false" loading="lazy" alt="This profile has limited info" title="This profile has limited info">'}
-      ${(user.badges??[]).map(b=>`<a${b.link?` href="${b.link}"`:''} target="_blank" title="${sanitizeHTML(b.description)}" aria-hidden="true"><img src="https://cdn.discordapp.com/badge-icons/${b.icon}.png" width="25" height="25" alt="${sanitizeHTML(b.description)}" draggable="false" loading="lazy" aria-hidden="true"></a>`).join('')}
-    </div>
   </div>
   ${getUserBanner((user.user??user).id, user?.user?.banner, user?.user?.banner_color??colorToRGB(user?.user?.accent_color??5595886))}
 </div>
 <div class="name">
   <b>${getUserDisplay(user.user??user)}</b>
   <span style="display:block">${sanitizeHTML((user.user??user).username)}${user?.user?.discriminator?.length>1?'#'+user.user.discriminator:''}${user?.user_profile?.pronouns?` · ${sanitizeHTML(user.user_profile.pronouns)}`:''}</span>
+  <div class="badges">
+    ${user.user?'':'<img src="/media/icon/limited.svg" width="25" height="25" draggable="false" loading="lazy" alt="This profile has limited info" title="This profile has limited info">'}
+    ${(user.badges??[]).map(b=>`<a${b.link?` href="${b.link}"`:''} target="_blank" title="${sanitizeHTML(b.description)}" aria-hidden="true"><img src="https://cdn.discordapp.com/badge-icons/${b.icon}.png" width="25" height="25" alt="${sanitizeHTML(b.description)}" draggable="false" loading="lazy" aria-hidden="true"></a>`).join('')}
+  </div>
 </div>
 <span class="bio">${user?.user?.bio?parseMD(user.user.bio.trim(), 1):''}</span>`;
   menubound = menu.getBoundingClientRect();
