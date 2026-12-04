@@ -1027,6 +1027,37 @@ blockquote::before {
   border-radius: 1rem;
 }
 
+#forum {
+  display: flex;
+  gap: 10px;
+  flex-direction: column;
+  margin: 10px;
+}
+#forum .search {
+  display: flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 0.5rem;
+  background-color: var(--bg-2);
+}
+#forum .search input {
+  flex: 1;
+  font-size: 1em;
+  min-width: 0px;
+  margin: 0px;
+  border: none;
+  outline: none;
+}
+#forum .search button {
+  display: flex;
+  font-size: 1em;
+  margin: 0px;
+  border: none;
+}
+#forum .search .new {
+  background-color: var(--blue-2);
+}
+
 #users {
   display: flex;
   gap: 5px;

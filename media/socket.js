@@ -266,6 +266,16 @@ function wsmessage(wsd) {
         delete wsd.d.message_id;
         delete wsd.d.channel_id;
         Object.merge(window.data.channelRead[idx], wsd.d);
+      } else if (wsd.t === 'THREAD_CREATE') { // Threads
+        window.data.threads[wsd.d.parent_id] ??= [];
+        window.data.threads[wsd.d.parent_id].push(wsd.d)
+      } else if (wsd.t === 'THREAD_UPDATE') {
+        if (!window.data.threads[wsd.d.parent_id]) {
+          window.data.threads[wsd.d.parent_id] = [wsd.d];
+          return;
+        }
+        let idx = window.data.threads[wsd.d.parent_id].findIndex(thr=>thr.id===wsd.d.id);
+        window.data.threads[wsd.d.parent_id][idx] = wsd.d;
       } else if (wsd.t === 'USER_UPDATE') { // User
         Object.merge(window.data.user, wsd.d);
       } else if (wsd.t === 'USER_SETTINGS_UPDATE') {

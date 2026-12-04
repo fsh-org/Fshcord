@@ -551,11 +551,11 @@ function parseMD(text, extended=2) {
     });
   text = twemoji.parse(text, twemojiConfig);
   // Reserve
-  text = text.replaceAll(/¬r[0-9]{16}¬r/g, (match)=>{
-    let id = match.split('¬r')[1];
-    if (reserve[id]) return reserve[id];
-    return match;
-  });
+  Object.entries(reserve)
+    .toReversed()
+    .forEach(res=>{
+      text = text.replace(`¬r${res[0]}¬r`, res[1]);
+    });
   return text;
 }
 setInterval(()=>{

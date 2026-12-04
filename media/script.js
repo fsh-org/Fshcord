@@ -24,6 +24,7 @@ window.data.users = {
 window.data.presences = {};
 window.data.servers = [];
 window.data.dms = [];
+window.data.threads = {};
 window.data.slash = {};
 window.data.games = {};
 
@@ -400,6 +401,7 @@ function renderEmbed(embed, data) {
 21 Radio Group
 22 Checkbox Group
 23 Checkbox
+24 Collapsible { items: [ { label, description, expanded, components } ] }
 */
 function componentInteraction(type, cid, data, values=null) {
   data = JSON.parse(data.replaceAll("'",'"'));
@@ -526,12 +528,16 @@ function renderMessage(content, author, m) {
     ${m.thread?`<div class="thread">
       <span>${sanitizeHTML(m.thread.name)} · ${m.thread.message_count} messages</span>
     </div>`:''}
-    ${author.guild_id?(server = window.data.servers.find(srv=>srv.id===author.guild_id), channel = server?server.channels.find(ch=>ch.id===author.channel_id):null, server&&channel?`<button class="forward-footer" onclick="switchChannel('${author.guild_id}',false);switchMessage('${author.channel_id}',${channel.type})">${sanitizeHTML(server.properties.name)} ›</button>`:''):''}
+    ${author.guild_id?(server = window.data.servers.find(srv=>srv.id===author.guild_id), channel = server?server.channels.find(ch=>ch.id===author.channel_id):null, server&&channel?`<button class="forward-footer" onclick="switchChannel('${author.guild_id}',false);setTop('${sanitizeHTML(channel.name)}', ${channel.type});switchMessage('${author.channel_id}',${channel.type})">${sanitizeHTML(server.properties.name)} ›</button>`:''):''}
     ${getFlags(m.flags, messageFlags).EPHEMERAL?`<span>Only you can see this · <button style="font-weight:normal;padding:2px;border:none;border-radius:0.25rem;" onclick="window.data.messageCache[window.data.currentChannel]=window.data.messageCache[window.data.currentChannel].filter(msg=>msg.id!=='${m.id}');switchMessage(window.data.currentChannel,window.data.currentChannelType)">Delete this message</button></span>`:''}
   </span>
 </div>`;
 }
 function showMessages(list) {
+  if (!list) {
+    messageContainer.innerText = '';
+    return;
+  }
   messageContainer.innerHTML = list.map((m,i,a)=>{
     if ((/(^|\s|https?:\/\/|localhost:)discord.gg\/[a-zA-Z0-9]+/m).test(m.content)) {
       if (!m.embeds.filter(em=>em.type==='invite')[0]) {
@@ -611,13 +617,30 @@ function showMessages(list) {
     };
   }
 }
+function showThreads(threads) {
+  if (!threads) {
+    document.getElementById('threads').innerText = '';
+    return;
+  }
+  document.getElementById('threads').innerHTML = threads
+    .map(thr=>`<div onclick="switchChannel('${thr.guild_id}',false);setTop('${sanitizeHTML(thr.name)}', ${thr.type});switchMessage('${thr.id}',${thr.type})"">
+  <div>${thr.applied_tags}</div>
+  <b>${thr.name}</b>
+  <div>
+    M ${thr.message_count}
+  </div>
+</div>`)
+  .join('');
+}
 function switchMessage(id, type) {
   type = Number(type);
-  document.querySelector('main .input-bar').style.display = 'none';
+  messageContainer.style.display = 'none';
   messageContainer.style.flexDirection = '';
+  document.querySelector('main .input-bar').style.display = 'none';
+  document.getElementById('forum').style.display = 'none';
   // How?
   if (channelType.invalid.includes(type)) {
-    report('User either entered a category or a unknow channel type?', [id, type])
+    report('User either entered a category or a unknow channel type?', [id, type]);
     return;
   }
   // Set current
@@ -629,13 +652,14 @@ function switchMessage(id, type) {
   window.data.serverLastChannel[window.data.currentServer] = id;
   localStorage.setItem('slc',JSON.stringify(window.data.serverLastChannel));
   if (channelType.text.includes(type)) { // Text
+    messageContainer.style.display = '';
     document.querySelector('main .input-bar').style.display = '';
     if (window.data.messageCache[id]) {
       messageContainer.scrollTop = 0;
       showMessages(window.data.messageCache[id]);
       return;
     }
-    showMessages([]);
+    showMessages();
     proxyFetch(`https://discord.com/api/v10/channels/${id}/messages?limit=13`)
       .then(res=>res.json())
       .then(res=>{
@@ -649,7 +673,21 @@ function switchMessage(id, type) {
         showMessages(con);
       });
     return;
-  }/* else if (channelType.forum.includes(type)) { // Forum
+  }
+  showMessages();
+  if (channelType.forum.includes(type)) { // Forum
+    document.getElementById('forum').style.display = '';
+    if (window.data.threads[id]) {
+      showThreads(window.data.threads[id]);
+      return;
+    }
+    showThreads();
+    proxyFetch(`https://discord.com/api/v10/channels/${id}/threads/search?archived=true&sort_by=last_message_time&sort_order=desc&limit=25&tag_setting=match_some&offset=0`)
+      .then(res=>res.json())
+      .then(res=>{
+        window.data.threads[id] = JSON.parse(res.content).threads;
+        showThreads(window.data.threads[id]);
+      });
     return;
   }/* else if (channelType.voice.includes(type)) { // Voice
     return;
@@ -781,7 +819,7 @@ function showChannels(list, changechannel=true, channelid) {
   let server;
   if (channelid>10) {
     server = window.data.servers.find(e=>e.id===channelid);
-    rules = server.rules_channel_id;
+    rules = server.rules_channel_id??server.properties.rules_channel_id;
     // Members
     server.all_members?showMembers(server.members??[]):getMembers(server.id);
     // Sort channels
