@@ -434,7 +434,7 @@ class MentionChip extends HTMLElement {
       case 'role':
         if (window.data.currentServer>10) inter = window.data.servers.find(s=>s.id===window.data.currentServer).roles.find(r=>r.id===id);
         if (!inter) inter = window.data.servers.map(srv=>srv.roles.find(r=>r.id===id)).find(r=>r!==undefined);
-        if (inter.color!==0) span.style.setProperty('--mcol', colorToRGB(inter.color));
+        if (inter&&inter.color!==0) span.style.setProperty('--mcol', colorToRGB(inter.color));
         icon = '@';
         content = inter?inter.name:'Unknown Role';
         break;
