@@ -432,7 +432,7 @@ class MentionChip extends HTMLElement {
         if (data.users[id]) content = getUserDisplay(data.users[id]);
         break;
       case 'role':
-        if (window.data.currentServer) inter = window.data.servers.find(s=>s.id===window.data.currentServer).roles.find(r=>r.id===id);
+        if (window.data.currentServer>10) inter = window.data.servers.find(s=>s.id===window.data.currentServer).roles.find(r=>r.id===id);
         if (!inter) inter = window.data.servers.map(srv=>srv.roles.find(r=>r.id===id)).find(r=>r!==undefined);
         if (inter.color!==0) span.style.setProperty('--mcol', colorToRGB(inter.color));
         icon = '@';
@@ -454,7 +454,7 @@ class MentionChip extends HTMLElement {
         }
         break;
       case 'channel':
-        if (window.data.currentServer) inter = window.data.servers.find(s=>s.id===window.data.currentServer).channels.find(c=>c.id===id);
+        if (window.data.currentServer>10) inter = window.data.servers.find(s=>s.id===window.data.currentServer).channels.find(c=>c.id===id);
         if (!inter) inter = window.data.servers.map(srv=>srv.channels.find(c=>c.id===id)).find(ch=>ch!==undefined);
         icon = '#';
         content = inter?inter.name:'Unknown Channel';
