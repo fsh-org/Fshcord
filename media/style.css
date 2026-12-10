@@ -360,7 +360,7 @@ main {
 .message:hover {
   backdrop-filter: brightness(1.2);
 }
-.message:has(.reply-preview) {
+.message:has(.reply-preview):not(:has(.forward)) {
   padding-top: 25px;
 }
 .reply-preview {

@@ -402,6 +402,11 @@ function renderEmbed(embed, data) {
 22 Checkbox Group
 23 Checkbox
 24 Collapsible { items: [ { label, description, expanded, components } ] }
+25
+26
+27
+28 Color picker { default }
+29 Section V2 { components, leading_accessory: { ~12 size: 0..4 ~, trailing_accessory }
 */
 function componentInteraction(type, cid, data, values=null) {
   data = JSON.parse(data.replaceAll("'",'"'));
@@ -554,14 +559,6 @@ function showMessages(list) {
         .replaceAll(/\{\{(.*?)\}\}/g, (_match, g1)=>eval(g1))
         .replaceAll(/\{(.*?)\}/g, (_match, g1)=>eval(g1));
       return renderMessage(text, SystemAuthor, m);
-    }
-    // Call
-    if (m.type===3) {
-      return renderMessage(m.call.ended_timestamp ?
-(m.call.participants.includes(window.data.user.id) ?
-  `${getUserDisplay(m.author)} started a call that ended.` :
-  `You missed a call from ${getUserDisplay(m.author)}.`) :
-`${getUserDisplay(m.author)} started a call.`, SystemAuthor, m);
     }
     // AutoMod
     if (m.type===24) {

@@ -17,7 +17,7 @@ const SuperProperties = {
   release_channel: 'stable',
   has_client_mods: false,
   client_app_state: 'active',
-  client_build_number: 678976,
+  client_build_number: 690964,
   client_event_source: null
 };
 const SuperExtract = {
@@ -204,9 +204,13 @@ const AutoModAuthor = {
 };
 // {} gets evaluated, m is the message object
 const systemMessages = {
-  '1': `{getUserDisplay(m.author)} added {getUserDisplay(m.mentions[0])} to the {channelType===3?'group':'thread'}.`,
-  '2': `{getUserDisplay(m.author)} removed {getUserDisplay(m.mentions[0])} from the {channelType===3?'group':'thread'}.`,
-  '4': `{getUserDisplay(m.author)} changed the {[15,16].includes(channelType) ? "post title" : "channel name"}: {m.content}`,
+  '1': `{getUserDisplay(m.author)} added {getUserDisplay(m.mentions[0])} to the {window.data.currentChannelType===3?'group':'thread'}.`,
+  '2': `{getUserDisplay(m.author)} removed {getUserDisplay(m.mentions[0])} from the {window.data.currentChannelType===3?'group':'thread'}.`,
+  '3': `{{systemMessages['3.'+(m.call.ended_timestamp?'0':m.call.participants.includes(window.data.user.id)?'1':'2')]}}`,
+  '3.0': `{getUserDisplay(m.author)} started a call.`,
+  '3.1': `{getUserDisplay(m.author)} started a call that ended.`,
+  '3.2': `You missed a call from {getUserDisplay(m.author)}.`,
+  '4': `{getUserDisplay(m.author)} changed the {channelType.forum.includes(window.data.currentChannelType) ? "post title" : "channel name"}: {m.content}`,
   '5': `{getUserDisplay(m.author)} changed the channel icon.`,
   '6': `{getUserDisplay(m.author)} pinned a message to this channel.`,
   '7': `{{systemMessages['7.'+(new Date(m.timestamp).getTime()%13)]}}`,
@@ -428,7 +432,8 @@ class MentionChip extends HTMLElement {
         if (data.users[id]) content = getUserDisplay(data.users[id]);
         break;
       case 'role':
-        inter = window.data.servers.find(s=>s.id===window.data.currentServer).roles.find(r=>r.id===id);
+        if (window.data.currentServer) inter = window.data.servers.find(s=>s.id===window.data.currentServer).roles.find(r=>r.id===id);
+        if (!inter) inter = window.data.servers.map(srv=>srv.roles.find(r=>r.id===id)).find(r=>r!==undefined);
         if (inter.color!==0) span.style.setProperty('--mcol', colorToRGB(inter.color));
         icon = '@';
         content = inter?inter.name:'Unknown Role';
@@ -449,7 +454,8 @@ class MentionChip extends HTMLElement {
         }
         break;
       case 'channel':
-        inter = window.data.servers.find(s=>s.id===window.data.currentServer).channels.find(c=>c.id===id);
+        if (window.data.currentServer) inter = window.data.servers.find(s=>s.id===window.data.currentServer).channels.find(c=>c.id===id);
+        if (!inter) inter = window.data.servers.map(srv=>srv.channels.find(c=>c.id===id)).find(ch=>ch!==undefined);
         icon = '#';
         content = inter?inter.name:'Unknown Channel';
         break;
