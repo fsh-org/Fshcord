@@ -504,8 +504,8 @@ function parseMD(text, extended=2) {
   // Elements that need reserve
   if (extended>0.5) text = text.replaceAll(/```([^¬]|¬)*?```/g, (match)=>reservemd(`<code class="block">${match.slice(3,-3)}</code>`));
   text = text
-    .replaceAll(/\`.+?\`/g, (match)=>`<code>${reservemd(match.slice(1,-1))}</code>`) // Inline code
-    .replaceAll(/\[(.+?)\]\((?:&lt;)?(https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&//=]|&amp;)*)>?\)/g, (_,g1,g2)=>reservemd(`<a href="${g2.replaceAll('&amp;','&')}" target="_blank">${g1}</a>`))
+    .replaceAll(/\`.+?\`/g, (match)=>reservemd(`<code>${match.slice(1,-1)}</code>`)) // Inline code
+    .replaceAll(/\[(.+?)\]\((?:&lt;)?(https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&//=]|&amp;)*)>?\)/g, (_,g1,g2)=>reservemd(`<a href="${g2.replaceAll('&amp;','&')}" target="_blank">${parseMD(g1.replaceAll('&lt;','<').replaceAll('&quot;','"').replaceAll('&apos;',"'").replaceAll('&amp;','&'), Math.min(0.5, extended))}</a>`))
     .replaceAll(/(?:&lt;)?(https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&//=]|&amp;)*)>?/g, (_,g1)=>reservemd(`<a href="${g1.replaceAll('&amp;','&')}" target="_blank">${g1}</a>`))
     .replaceAll(/\\([^&])/g, (_, char)=>`&#${char.charCodeAt(0)};`);
   // Discord
@@ -522,14 +522,9 @@ function parseMD(text, extended=2) {
     .replaceAll(/\_.+?\_/g, (match)=>`<i>${match.slice(1,-1)}</i>`) // Italic 2
     .replaceAll(/\~\~.+?\~\~/g, (match)=>`<s>${match.slice(2,-2)}</s>`) // Strikethrough
     .replaceAll(/\|\|.+?\|\|/g, (match)=>`<span style="cursor:pointer;color:var(--bg-3);border-radius:0.25rem;background-color:var(--bg-3);transition:500ms;" onclick="this.style.color='var(--text-1)';this.style.backgroundColor='var(--bg-0)'">`+match.slice(2,-2)+'</span>')
-    .replaceAll(/^\>\>\> ([^¬]|¬)+/gm, (match)=>'> '+match.slice(4).split('\n').join('\n> '));
+    .replaceAll(/^\>\>\> ([^¬]|¬)+/gm, (match)=>'> '+match.slice(4).split('\n').join('\n> '))
+    .replaceAll(/^(- |\* |)\> (.*?)$/gm, (_,g1,g2)=>`${g1}<blockquote>${g2}</blockquote>`); // Blockquote
   // Extended
-  if (extended>0.5) {
-    text = text
-      .replaceAll(/^(-|\*) .+?$/gm, (match)=>`<li>${match.slice(2)}</li>`) // Unordered list
-      .replaceAll(/(?:^\d+\. .*(?:\r?\n(?=\d+\. ))?)+/gm, (match)=>'<ol>'+match.replaceAll(/^(.+?)$\n?/gm, (match)=>`<li>${match.replace(/^\d+. /m,'')}</li>`)+'</ol>')
-      .replaceAll(/<\/li>[ \t\r]*?\n/g,'</li>');
-  }
   if (extended>0) {
     text = text
       .replaceAll(/&lt;t:[0-9]+?(:[tTdDfFsSR])?>/gm, (match)=>{match=match.split(':');match[1]=Number(match[1].replace('>',''))*1000;return `<code title="${formatDate(match[1], 'F')}" style="display:unset"${((match[2]??'f')[0])==='R'?` class="timestamp-relative" data-time="${match[1]}"`:''}>${formatDate(match[1], (match[2]??'f')[0])}</code>`});
@@ -542,13 +537,17 @@ function parseMD(text, extended=2) {
   }
   if (extended>1) {
     text = text
-      .replaceAll(/^(> )?### .+?$/gm, (match)=>`<span style="font-size:110%">${match.slice(4)}</span>`) // 3rd heading
-      .replaceAll(/^(> )?## .+?$/gm, (match)=>`<span style="font-size:125%">${match.slice(3)}</span>`) // 2nd heading
-      .replaceAll(/^(> )?# .+?$/gm, (match)=>`<span style="font-size:150%">${match.slice(2)}</span>`) // 1st heading
-      .replaceAll(/^(> )?-# .+?$/gm, (match)=>`<span style="font-size:80%;color:var(--text-2);">${match.slice(3)}</span>`); // -1st heading
+      .replaceAll(/^(<blockquote>)?### .+?$/gm, (match)=>`<span style="font-size:110%">${match.slice(4)}</span>`) // 3rd heading
+      .replaceAll(/^(<blockquote>)?## .+?$/gm, (match)=>`<span style="font-size:125%">${match.slice(3)}</span>`) // 2nd heading
+      .replaceAll(/^(<blockquote>)?# .+?$/gm, (match)=>`<span style="font-size:150%">${match.slice(2)}</span>`) // 1st heading
+      .replaceAll(/^(<blockquote>)?-# .+?$/gm, (match)=>`<span style="font-size:80%;color:var(--text-2);">${match.slice(3)}</span>`); // -1st heading
   }
-  text = text
-    .replaceAll(/^\> .*?$/gm, (match)=>`<blockquote>${match.slice(2)}</blockquote>`); // Blockquote
+  if (extended>0.5) {
+    text = text
+      .replaceAll(/^(<blockquote>|)(?:-|\*) (<blockquote>|)(.+?)(?:<\/blockquote>|)$/gm, (_,g1,g2,g3)=>`${g1}<li>${g2}${g3}${g2?'</blockquote>':''}</li>${g1?'</blockquote>':''}`) // Unordered list
+      .replaceAll(/(?:^\d+\. .*(?:\r?\n(?=\d+\. ))?)+/gm, (match)=>'<ol>'+match.replaceAll(/^(.+?)$\n?/gm, (match)=>`<li>${match.replace(/^\d+. /m,'')}</li>`)+'</ol>')
+      .replaceAll(/<\/li>[ \t\r]*?\n/g,'</li>');
+  }
   // Twemojis
   text = text
     .replaceAll(/:[a-zA-Z0-9:_-]+?:/g, (match)=>{

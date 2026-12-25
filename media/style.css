@@ -7,6 +7,9 @@ body {
 svg {
   flex-shrink: 0;
 }
+li {
+  list-style-position: inside;
+}
 
 smart-media {
   position: relative;
@@ -596,9 +599,6 @@ lottie-sticker.message-attach {
 .message-rich-embed .desc {
   word-break: break-word;
   white-space: break-spaces;
-}
-.message-rich-embed .desc li {
-  margin-left: 20px;
 }
 .message-rich-embed .fields {
   display: flex;
