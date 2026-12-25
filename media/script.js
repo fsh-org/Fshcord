@@ -179,7 +179,7 @@ MessageField.onkeyup = MessageField.onkeydown = (evt)=>{
     proxyFetch(`https://discord.com/api/v10/channels/${window.data.currentChannel}/typing`, { method: 'POST' })
   }
   // Slash
-  if ((/^\//m).test(MessageField.value)) {
+  if ((/^\/[-_\u02BC\p{L}\p{N}\p{sc=Deva}\p{sc=Thai}]{1,32}(?: [-_\u02BC\p{L}\p{N}\p{sc=Deva}\p{sc=Thai}]{1,32}){0,2}$/u).test(MessageField.value)) {
     let query = MessageField.value.slice(1);
     if (pastquery===query) return;
     pastquery = query;
@@ -364,6 +364,7 @@ function renderEmbed(embed, data) {
 6  Role Select
 7  Mentionable Select
 8  Channel Select
+11 Thumbnail -partial size: 0..4
 13 File
 16 Content Inventory Entry
 17 Container -partial spoiler
@@ -378,7 +379,7 @@ function renderEmbed(embed, data) {
 26 MenuActionItem { style: Danger/Default, disabled, label, description, emoji }
 27
 28 Color picker { default }
-29 Section V2 { components, leading_accessory: { ~12 size: 0..4 ~, trailing_accessory }
+29 Section V2 { components, leading_accessory, trailing_accessory }
 */
 function componentInteraction(type, cid, data, values=null) {
   data = JSON.parse(data.replaceAll("'",'"'));

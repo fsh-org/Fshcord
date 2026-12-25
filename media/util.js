@@ -460,6 +460,10 @@ class MentionChip extends HTMLElement {
         icon = '#';
         content = inter?inter.name:'Unknown Channel';
         break;
+      case 'slash':
+        icon = '/';
+        content = this.getAttribute('data-name');
+        break;
     }
     span.innerHTML = icon;
     span.appendChild(document.createTextNode(content));
@@ -478,6 +482,9 @@ class MentionChip extends HTMLElement {
           loading(inter.name);
           setTop(inter.name, inter.type);
           switchMessage(inter.id, inter.type);
+          break;
+        case 'slash':
+          // TODO: Autocomplete command
           break;
       }
     };
@@ -498,6 +505,7 @@ function parseMD(text, extended=2) {
   // Basic escaping
   text = text
     .replaceAll('&', '&amp;')
+    .replaceAll(/\\([^&\s])/gu, (_, char)=>`&#${char.codePointAt(0)};`)
     .replaceAll('<', '&lt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&apos;');
@@ -506,8 +514,7 @@ function parseMD(text, extended=2) {
   text = text
     .replaceAll(/\`.+?\`/g, (match)=>reservemd(`<code>${match.slice(1,-1)}</code>`)) // Inline code
     .replaceAll(/\[(.+?)\]\((?:&lt;)?(https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&//=]|&amp;)*)>?\)/g, (_,g1,g2)=>reservemd(`<a href="${g2.replaceAll('&amp;','&')}" target="_blank">${parseMD(g1.replaceAll('&lt;','<').replaceAll('&quot;','"').replaceAll('&apos;',"'").replaceAll('&amp;','&'), Math.min(0.5, extended))}</a>`))
-    .replaceAll(/(?:&lt;)?(https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&//=]|&amp;)*)>?/g, (_,g1)=>reservemd(`<a href="${g1.replaceAll('&amp;','&')}" target="_blank">${g1}</a>`))
-    .replaceAll(/\\([^&])/g, (_, char)=>`&#${char.charCodeAt(0)};`);
+    .replaceAll(/(?:&lt;)?(https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&//=]|&amp;)*)>?/g, (_,g1)=>reservemd(`<a href="${g1.replaceAll('&amp;','&')}" target="_blank">${g1}</a>`));
   // Discord
   text = text
     .replaceAll(/&lt;a?:.+?:[0-9]+?>/g, (match)=>{
@@ -530,17 +537,18 @@ function parseMD(text, extended=2) {
       .replaceAll(/&lt;t:[0-9]+?(:[tTdDfFsSR])?>/gm, (match)=>{match=match.split(':');match[1]=Number(match[1].replace('>',''))*1000;return `<code title="${formatDate(match[1], 'F')}" style="display:unset"${((match[2]??'f')[0])==='R'?` class="timestamp-relative" data-time="${match[1]}"`:''}>${formatDate(match[1], (match[2]??'f')[0])}</code>`});
     // Mentions
     text = text
-      .replaceAll(/(?:&lt;)@(?:\!?)[0-9]+?>/gm, (match)=>reservemd(`<mention-chip data-type="user" data-id="${match.replaceAll(/&lt;@|\!|>/gm,'')}"></mention-chip>`))
-      .replaceAll(/(?:&lt;)@(?:&amp;)[0-9]+?>/gm, (match)=>reservemd(`<mention-chip data-type="role" data-id="${match.replaceAll(/&lt;@&amp;|>/gm,'')}"></mention-chip>`))
-      .replaceAll(/(?:&lt;)@\$[0-9]+?>/gm, (match)=>reservemd(`<mention-chip data-type="game" data-id="${match.replaceAll(/&lt;@\$|>/gm,'')}"></mention-chip>`))
-      .replaceAll(/(?:&lt;)#[0-9]+?>/gm, (match)=>reservemd(`<mention-chip data-type="channel" data-id="${match.replaceAll(/&lt;#|>/gm,'')}"></mention-chip>`));
+      .replaceAll(/&lt;@\!?[0-9]+?>/g, (match)=>reservemd(`<mention-chip data-type="user" data-id="${match.replaceAll(/&lt;@|\!|>/gm,'')}"></mention-chip>`))
+      .replaceAll(/&lt;@&amp;[0-9]+?>/g, (match)=>reservemd(`<mention-chip data-type="role" data-id="${match.slice(10,-1)}"></mention-chip>`))
+      .replaceAll(/&lt;@\$[0-9]+?>/g, (match)=>reservemd(`<mention-chip data-type="game" data-id="${match.slice(6,-1)}"></mention-chip>`))
+      .replaceAll(/&lt;#[0-9]+?>/g, (match)=>reservemd(`<mention-chip data-type="channel" data-id="${match.slice(5,-1)}"></mention-chip>`))
+      .replaceAll(/&lt;\/([-_\u02BC\p{L}\p{N}\p{sc=Deva}\p{sc=Thai}]{1,32}(?: [-_\u02BC\p{L}\p{N}\p{sc=Deva}\p{sc=Thai}]{1,32}){0,2}):([0-9]+?)>/gu, (_,g1,g2)=>reservemd(`<mention-chip data-type="slash" data-id="${g2}" data-name="${g1}"></mention-chip>`));
   }
   if (extended>1) {
     text = text
-      .replaceAll(/^(<blockquote>)?### .+?$/gm, (match)=>`<span style="font-size:110%">${match.slice(4)}</span>`) // 3rd heading
-      .replaceAll(/^(<blockquote>)?## .+?$/gm, (match)=>`<span style="font-size:125%">${match.slice(3)}</span>`) // 2nd heading
-      .replaceAll(/^(<blockquote>)?# .+?$/gm, (match)=>`<span style="font-size:150%">${match.slice(2)}</span>`) // 1st heading
-      .replaceAll(/^(<blockquote>)?-# .+?$/gm, (match)=>`<span style="font-size:80%;color:var(--text-2);">${match.slice(3)}</span>`); // -1st heading
+      .replaceAll(/^(<blockquote>|)### (.+?)(<\/blockquote>|)$/gm, (_,g1,g2,g3)=>`${g1}<span style="font-size:110%">${g2}</span>${g3}`) // 3rd heading
+      .replaceAll(/^(<blockquote>|)## (.+?)(<\/blockquote>|)$/gm, (_,g1,g2,g3)=>`${g1}<span style="font-size:125%">${g2}</span>${g3}`) // 2nd heading
+      .replaceAll(/^(<blockquote>|)# (.+?)(<\/blockquote>|)$/gm, (_,g1,g2,g3)=>`${g1}<span style="font-size:150%">${g2}</span>${g3}`) // 1st heading
+      .replaceAll(/^(<blockquote>|)-# (.+?)(<\/blockquote>|)$/gm, (_,g1,g2,g3)=>`${g1}<span style="font-size:80%;color:var(--text-2);">${g2}</span>${g3}`); // -1st heading
   }
   if (extended>0.5) {
     text = text
