@@ -332,22 +332,20 @@ function renderEmbed(embed, data) {
             document.getElementById('si-'+id).innerHTML = `<span style="padding:10px">Unhandeled invite type ${res.type}</span>`;
             return;
           }
-          document.getElementById('si-'+id).innerHTML = `<img class="banner" src="${res.guild.splash?`https://cdn.discordapp.com/splashes/${res.guild.id}/${res.guild.splash}.jpg?size=480`:(res.guild.splash?`https://cdn.discordapp.com/banners/${res.guild.id}/${res.guild.banner}.jpg?size=480`:'')}" draggable="false" loading="lazy" onerror="this.remove()">
+          document.getElementById('si-'+id).innerHTML = `${res.profile.custom_banner_hash||res.guild.splash||res.guild.banner?`<img class="banner" src="https://cdn.discordapp.com/${res.profile.custom_banner_hash?`discovery-splashes/${res.guild.id}/${res.profile.custom_banner_hash}`:(res.guild.splash?`splashes/${res.guild.id}/${res.guild.splash}`:(res.guild.banner?`banners/${res.guild.id}/${res.guild.banner}`:''))}.jpg?size=480" draggable="false" loading="lazy" onerror="this.remove()">`:''}
 <div style="padding:10px">
   <img src="https://cdn.discordapp.com/icons/${res.guild.id}/${res.guild.icon}.png?size=64" draggable="false" loading="lazy">
   <span>
-    <b>${sanitizeHTML(res.guild.name)}</b>
+    <b>${sanitizeHTML(res.guild.name)} ${window.data.extra_settings.tags&&res.profile.tag?getUserClan(res.profile):''}</b>
     <span style="font-size:80%;color:var(--text-2);">${res.profile.online_count} online &nbsp; ${res.profile.member_count} members</span>
   </span>
 </div>
-<div>
-  <span style="color:var(--text-2);font-size:90%;">${sanitizeHTML(res.profile.description)}</span>
-</div>
+${res.profile.description?`<div><span style="color:var(--text-2);font-size:90%;">${sanitizeHTML(res.profile.description)}</span></div>`:''}
 <div class="traits">
   ${res.profile.traits.map(trait=>`<span>${trait.emoji_name?twemoji.parse(window.emoji_colons[`:${trait.emoji_name}:`]??'', twemojiConfig):''}${sanitizeHTML(trait.label)}</span>`).join('')}
 </div>
 <button disabled>Join</button>`;
-        })
+        });
       return `<div class="server-invite" id="si-${id}">
   Loading invite "${sanitizeHTML(embed.link)}"
 </div>`;
@@ -517,13 +515,12 @@ function showMessages(list) {
     return;
   }
   messageContainer.innerHTML = list.map((m,i,a)=>{
-    if ((/(^|\s|https?:\/\/|localhost:)discord.gg\/[a-zA-Z0-9]+/m).test(m.content)) {
+    let invites = Array.from(m.content.matchAll(/(?:^|(?<=\s)|https?:\/\/(?:www\.)?)discord(?:\.gg|\.com\/invite|app\.com\/invite)\/([a-zA-Z0-9_\-]+)/gm));
+    if (invites.length) {
       if (!m.embeds.filter(em=>em.type==='invite')[0]) {
-        Array.from(m.content.matchAll(/(^|\s|https?:\/\/|localhost:)discord.gg\/[a-zA-Z0-9]+/gm))
-          .map(invite=>invite[0].split('//').slice(-1)[0].split('/')[1])
-          .forEach(invite=>{
-            m.embeds.push({ type: 'invite', link: invite });
-          });
+        invites.forEach(invite=>{
+          m.embeds.push({ type: 'invite', link: invite[1] });
+        });
       }
     }
     // System

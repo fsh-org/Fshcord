@@ -634,7 +634,7 @@ function getUserFlags(bitfield) {
 function getUserClan(clan, omit=false) {
   if (!clan) return '';
   if (!clan.tag) return '';
-  return `<span class="tag"${omit?'':' style="background-color:var(--bg-3)"'}><img src="https://cdn.discordapp.com/clan-badges/${clan.identity_guild_id}/${clan.badge}.png?size=16" width="12" height="12" draggable="false" loading="lazy" aria-hidden="true">${sanitizeHTML(clan.tag)}</span>`;
+  return `<span class="tag"${omit?'':' style="background-color:var(--bg-3)"'}><img src="https://cdn.discordapp.com/clan-badges/${clan.identity_guild_id??clan.id}/${clan.badge_hash??clan.badge}.png?size=16" width="12" height="12" draggable="false" loading="lazy" aria-hidden="true">${sanitizeHTML(clan.tag)}</span>`;
 }
 let UserColorCache = {};
 function getUserColor(server, mem) {
