@@ -372,7 +372,6 @@ ${res.profile.description?`<div><span style="color:var(--text-2);font-size:90%;"
 21 Radio Group
 22 Checkbox Group
 23 Checkbox
-24 Collapsible { items: [ { label, description, expanded, components } ] }
 25 OverflowMenu { label, components }
 26 MenuActionItem { style: Danger/Default, disabled, label, description, emoji }
 27
@@ -439,6 +438,11 @@ ${comp.style===5?'</a>':''}`;
       return `<div class="component c14" style="--divider:${comp.divider?'var(--bg-3)':'transparent'};--spacing:${comp.spacing===1?'10px':'20px'}"></div>`;
     case 17:
       return `<div class="component c17"${comp.accent_color?` style="--color:${colorToRGB(comp.accent_color||0)}"`:''}>${renderComponents(comp.components, data)}</div>`;
+    case 24: // Collapsible
+      return comp.items.map(item=>`<details class="component c24"${item.expanded?' open':''}><summary>
+  <span>${sanitizeHTML(item.label)}</span>
+  ${item.description?`<span class="small">${sanitizeHTML(item.description)}<span>`:''}
+</summary>${renderComponents(item.components, data)}</details>`).join('')+'<div class="component c14" style="--divider:var(--bg-3);--spacing:5px"></div>';
     default:
       report(`Unknown component type: ${comp.type}`, comp);
       return `<span>Unknown component type: ${comp.type}</span>`;
@@ -591,7 +595,7 @@ function showThreads(threads) {
   }
   document.getElementById('threads').innerHTML = threads
     .map(thr=>`<div onclick="switchChannel('${thr.guild_id}',false);setTop('${sanitizeHTML(thr.name)}', ${thr.type});switchMessage('${thr.id}',${thr.type})"">
-  <div>${thr.applied_tags}</div>
+  ${thr.applied_tags?`<div>${thr.applied_tags}</div>`:''}
   <b>${thr.name}</b>
   <div>
     M ${thr.message_count}

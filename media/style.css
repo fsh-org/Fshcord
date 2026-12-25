@@ -827,6 +827,37 @@ a:has(.component.c2) {
   border-radius: 1rem 0 0 1rem;
   background-color: var(--color);
 }
+.component.c24::details-content {
+  max-height: 0rem;
+  overflow: hidden;
+  content-visibility: hidden;
+  transition-property: max-height, content-visibility;
+  transition-duration: 1s;
+  transition-behavior: allow-discrete;
+}
+.component.c24[open]::details-content {
+  max-height: 80rem;
+  content-visibility: visible;
+}
+.component.c24 summary {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.component.c24 summary .small {
+  font-size: 0.8em;
+  color: var(--text-2);
+}
+.component.c24 summary::after {
+  content: ">";
+  position: absolute;
+  right: 0px;
+  transform: rotate(0deg);
+  transition: transform 1s;
+}
+.component.c24[open] summary::after {
+  transform: rotate(90deg);
+}
 .poll {
   display: flex;
   flex-direction: column;
