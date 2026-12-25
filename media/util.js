@@ -6,8 +6,8 @@ const SuperProperties = {
   device_model_name: '',
   system_locale: 'en-US',
   browser: 'Chrome',
-  browser_user_agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36',
-  browser_version: '157.0.0.0',
+  browser_user_agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36',
+  browser_version: '159.0.0.0',
   referrer: '',
   referring_domain: '',
   referrer_current: '',
@@ -17,11 +17,11 @@ const SuperProperties = {
   release_channel: 'stable',
   has_client_mods: false,
   client_app_state: 'active',
-  client_build_number: 690964,
+  client_build_number: 700817,
   client_event_source: null
 };
 const SuperExtract = {
-  brand: '"Not-A.Brand";v="99", "Google Chrome";v="157", "Chromium";v="157"', 
+  brand: '"Google Chrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"', 
   ua: SuperProperties.browser_user_agent
 };
 const twemojiConfig = {
@@ -204,16 +204,16 @@ const AutoModAuthor = {
 };
 // {} gets evaluated, m is the message object
 const systemMessages = {
-  '1': `{getUserDisplay(m.author)} added {getUserDisplay(m.mentions[0])} to the {window.data.currentChannelType===3?'group':'thread'}.`,
-  '2': `{getUserDisplay(m.author)} removed {getUserDisplay(m.mentions[0])} from the {window.data.currentChannelType===3?'group':'thread'}.`,
-  '3': `{{systemMessages['3.'+(m.call.ended_timestamp?'0':m.call.participants.includes(window.data.user.id)?'1':'2')]}}`,
+  '1': `{getUserDisplay(m.author)} added {getUserDisplay(m.mentions[0])} to the {window.data.currentChannelType===3?'group':'thread'}.`, // RECIPIENT_ADD
+  '2': `{getUserDisplay(m.author)} removed {getUserDisplay(m.mentions[0])} from the {window.data.currentChannelType===3?'group':'thread'}.`, // RECIPIENT_REMOVE
+  '3': `{{systemMessages['3.'+(m.call.ended_timestamp?'0':m.call.participants.includes(window.data.user.id)?'1':'2')]}}`, // CALL
   '3.0': `{getUserDisplay(m.author)} started a call.`,
   '3.1': `{getUserDisplay(m.author)} started a call that ended.`,
   '3.2': `You missed a call from {getUserDisplay(m.author)}.`,
-  '4': `{getUserDisplay(m.author)} changed the {channelType.forum.includes(window.data.currentChannelType) ? "post title" : "channel name"}: {m.content}`,
-  '5': `{getUserDisplay(m.author)} changed the channel icon.`,
-  '6': `{getUserDisplay(m.author)} pinned a message to this channel.`,
-  '7': `{{systemMessages['7.'+(new Date(m.timestamp).getTime()%13)]}}`,
+  '4': `{getUserDisplay(m.author)} changed the {channelType.forum.includes(window.data.currentChannelType) ? "post title" : "channel name"}: {m.content}`, // CHANNEL_NAME_CHANGE
+  '5': `{getUserDisplay(m.author)} changed the channel icon.`, // CHANNEL_ICON_CHANGE
+  '6': `{getUserDisplay(m.author)} pinned a message to this channel.`, // CHANNEL_PINNED_MESSAGE
+  '7': `{{systemMessages['7.'+(new Date(m.timestamp).getTime()%13)]}}`, // USER_JOIN
   '7.0': `{getUserDisplay(m.author)} joined the party.`,
   '7.1': `{getUserDisplay(m.author)} is here.`,
   '7.2': `Welcome, {getUserDisplay(m.author)}. We hope you brought pizza.`,
@@ -227,26 +227,27 @@ const systemMessages = {
   '7.10': `Glad you're here, {getUserDisplay(m.author)}.`,
   '7.11': `Good to see you, {getUserDisplay(m.author)}.`,
   '7.12': `Yay you made it, {getUserDisplay(m.author)}!`,
-  '8': `{getUserDisplay(m.author)} just boosted the server{m.content.length?' {{m.content}} times':''}!`,
-  '12': `{getUserDisplay(m.author)} has added {m.content} to this channel. Its most important updates will show up here.`,
-  '14': `This server has been removed from Server Discovery because it no longer passes all the requirements. Check Server Settings for more details.`,
-  '15': `This server is eligible for Server Discovery again and has been automatically relisted!`,
-  '16': `This server has failed Discovery activity requirements for 1 week. If this server fails for 4 weeks in a row, it will be automatically removed from Discovery.`,
-  '17': `This server has failed Discovery activity requirements for 3 weeks in a row. If this server fails for 1 more week, it will be removed from Discovery.`,
-  '18': `{getUserDisplay(m.author)} started a thread: {m.content}. See all threads.`,
-  '22': `**Wondering who to invite?**\nStart by inviting anyone who can help you build the server!`,
-  '27': `{getUserDisplay(m.author)} started {m.content}`,
-  '28': `{getUserDisplay(m.author)} ended {m.content}`,
-  '29': `{getUserDisplay(m.author)} is now a speaker.`,
-  '30': `{getUserDisplay(m.author)} requested to speak.`,
-  '31': `{getUserDisplay(m.author)} changed the Stage topic: {m.content}`,
-  '36': `{getUserDisplay(m.author)} enabled security actions until {m.content}.`,
-  '37': `{getUserDisplay(m.author)} disabled security actions.`,
-  '38': `{getUserDisplay(m.author)} reported a raid in {window.data.servers.find(s=>s.id===window.data.currentServer).name}.`,
-  '46': `{getUserDisplay(m.author)}'s poll {m.embeds[0].fields[0].value} has closed.`,
-  '55': `{getUserDisplay(m.author)} activated HD Splash Potion`,
-  '63': `{getUserDisplay(m.author)} added a new emoji, {m.content} :{m.content.split(':')[1]}:`,
-  '69': `{{systemMessages['69.'+m.guild_space_data.leaderboard.event]}}`,
+  '8': `{getUserDisplay(m.author)} just boosted the server{m.content.length?' {{m.content}} times':''}!`, // GUILD_BOOST
+  '12': `{getUserDisplay(m.author)} has added {m.content} to this channel. Its most important updates will show up here.`, // CHANNEL_FOLLOW_ADD
+  '14': `This server has been removed from Server Discovery because it no longer passes all the requirements. Check Server Settings for more details.`, // GUILD_DISCOVERY_DISQUALIFIED
+  '15': `This server is eligible for Server Discovery again and has been automatically relisted!`, // GUILD_DISCOVERY_REQUALIFIED
+  '16': `This server has failed Discovery activity requirements for 1 week. If this server fails for 4 weeks in a row, it will be automatically removed from Discovery.`, // GUILD_DISCOVERY_GRACE_PERIOD_INITIAL_WARNING
+  '17': `This server has failed Discovery activity requirements for 3 weeks in a row. If this server fails for 1 more week, it will be removed from Discovery.`, // GUILD_DISCOVERY_GRACE_PERIOD_FINAL_WARNING
+  '18': `{getUserDisplay(m.author)} started a thread: {m.content}. See all threads.`, // THREAD_CREATED
+  '22': `**Wondering who to invite?**\nStart by inviting anyone who can help you build the server!`, // GUILD_INVITE_REMINDER
+  '27': `{getUserDisplay(m.author)} started {m.content}`, // STAGE_START
+  '28': `{getUserDisplay(m.author)} ended {m.content}`, // STAGE_END
+  '29': `{getUserDisplay(m.author)} is now a speaker.`, // STAGE_SPEAKER
+  '30': `{getUserDisplay(m.author)} requested to speak.`, // STAGE_RAISE_HAND
+  '31': `{getUserDisplay(m.author)} changed the Stage topic: {m.content}`, // STAGE_TOPIC
+  '36': `{getUserDisplay(m.author)} enabled security actions until {m.content}.`, // GUILD_INCIDENT_ALERT_MODE_ENABLED
+  '37': `{getUserDisplay(m.author)} disabled security actions.`, // GUILD_INCIDENT_ALERT_MODE_DISABLED
+  '38': `{getUserDisplay(m.author)} reported a raid in {window.data.servers.find(s=>s.id===window.data.currentServer).name}.`, // GUILD_INCIDENT_REPORT_RAID
+  '46': `{getUserDisplay(m.author)}'s poll {m.embeds[0].fields[0].value} has closed.`, // POLL_RESULT
+  '55': `{getUserDisplay(m.author)} activated HD Splash Potion`, // HD_STREAMING_UPGRADED
+  '63': `{getUserDisplay(m.author)} added a new emoji, {m.content} :{m.content.split(':')[1]}:`, // EMOJI_ADDED
+  '67': `{{window.data.user.id===m.author.id?'You have accepted the friend request':'{getUserDisplay(m.author)} accepted your friend request'}}`, // FRIEND_REQUEST_ACCEPTED
+  '69': `{{systemMessages['69.'+m.guild_space_data.leaderboard.event]}}`, // GUILD_SPACE_MESSAGE
   '69.1': `{getUserDisplay(window.data.users[m.guild_space_data.leaderboard.user_id]??window.data.users['1'])} has won this week's competition with {m.guild_space_data.leaderboard.stat!==1?m.guild_space_data.leaderboard.value+(m.guild_space_data.leaderboard.stat===2?' game days':' unique games')+' and ':''}{Math.floor(m.guild_space_data.leaderboard.secondary_value/3600000)} h {Math.floor(m.guild_space_data.leaderboard.secondary_value/60000%60)} min game time.`,
   '69.2': `New classification comences! Who will win this week with more {m.guild_space_data.leaderboard.stat===1?'game days':m.guild_space_data.leaderboard.stat===2?'game days':'unique games'}? For now, {getUserDisplay(window.data.users[m.guild_space_data.leaderboard.user_id]??window.data.users['1'])} is on the lead.`,
   '69.3': `{getUserDisplay(window.data.users[m.guild_space_data.leaderboard.user_id]??window.data.users['1'])} has taken first spot from {getUserDisplay(window.data.users[m.guild_space_data.leaderboard.secondary_user_id]??window.data.users['1'])} with {m.guild_space_data.leaderboard.stat!==1?m.guild_space_data.leaderboard.value+(m.guild_space_data.leaderboard.stat===2?' game days':' unique games')+' and ':''}{Math.floor(m.guild_space_data.leaderboard.secondary_value/3600000)} h {Math.floor(m.guild_space_data.leaderboard.secondary_value/60000%60)} min game time.`
