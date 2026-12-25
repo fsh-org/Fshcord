@@ -362,7 +362,6 @@ ${res.profile.description?`<div><span style="color:var(--text-2);font-size:90%;"
 6  Role Select
 7  Mentionable Select
 8  Channel Select
-11 Thumbnail -partial size: 0..4
 13 File
 16 Content Inventory Entry
 17 Container -partial spoiler
@@ -431,7 +430,7 @@ ${comp.style===5?'</a>':''}`;
     case 10: // Text Display
       return `<span class="component c10">${parseMD(comp.content)}</span>`;
     case 11: // Thumbnail
-      return `<smart-media class="component c11" data-type="image" data-width="60" data-height="60" data-placeholder="${comp.media.placeholder}" data-full="${comp.media.proxy_url}"${comp.description?` data-alt="${comp.description}"`:''}${comp.spoiler?' data-spoiler="true"':''}></smart-media>`;
+      return `<smart-media class="component c11" data-type="image" data-width="${[85,85,60,60,40][comp.size]}" data-height="${[85,85,60,60,40][comp.size]}" data-placeholder="${comp.media.placeholder}" data-full="${comp.media.proxy_url}"${comp.description?` data-alt="${comp.description}"`:''}${comp.spoiler?' data-spoiler="true"':''}></smart-media>`;
     case 12: // Media Gallery
       return `<div class="gallery">${comp.items.map(item=>`<smart-media data-type="${(item.media.content_type??'image/png').split('/')[0]}" data-width="${item.media.width}" data-height="${item.media.height}" data-placeholder="${item.media.placeholder}" data-full="${item.media.proxy_url}"${item.description?` data-alt="${item.description}"`:''}${item.spoiler?' data-spoiler="true"':''}></smart-media>`).join('')}</div>`;
     case 14: // Separator
