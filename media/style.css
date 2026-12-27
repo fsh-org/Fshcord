@@ -655,6 +655,7 @@ lottie-sticker.message-attach {
   display: flex;
   gap: 10px;
   align-items: center;
+  flex-wrap: wrap;
   padding: 0px 10px;
 }
 .server-invite > div > img {
@@ -664,11 +665,15 @@ lottie-sticker.message-attach {
   display: flex;
   flex-direction: column;
 }
-.server-invite > button {
+.server-invite button {
+  font-size: 100%;
   width: calc(100% - 20px);
   margin: 0px 10px 10px;
   border: none;
-  font-size: 100%;
+  background: color-mix(in oklab, var(--green-1) 75%, var(--bg-0) 25%);
+}
+.server-invite button:is(:disabled, :hover) {
+  color: var(--text-3);
   background: color-mix(in oklab, var(--green-2) 75%, var(--bg-0) 25%);
 }
 .server-invite .traits {

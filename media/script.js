@@ -332,6 +332,7 @@ function renderEmbed(embed, data) {
             document.getElementById('si-'+id).innerHTML = `<span style="padding:10px">Unhandeled invite type ${res.type}</span>`;
             return;
           }
+          let server = window.data.servers.find(srv=>srv.id===res.guild.id);
           document.getElementById('si-'+id).innerHTML = `${res.profile.custom_banner_hash||res.guild.splash||res.guild.banner?`<img class="banner" src="https://cdn.discordapp.com/${res.profile.custom_banner_hash?`discovery-splashes/${res.guild.id}/${res.profile.custom_banner_hash}`:(res.guild.splash?`splashes/${res.guild.id}/${res.guild.splash}`:(res.guild.banner?`banners/${res.guild.id}/${res.guild.banner}`:''))}.jpg?size=480" draggable="false" loading="lazy" onerror="this.remove()">`:''}
 <div style="padding:10px">
   <img src="https://cdn.discordapp.com/icons/${res.guild.id}/${res.guild.icon}.png?size=64" draggable="false" loading="lazy">
@@ -344,7 +345,7 @@ ${res.profile.description?`<div><span style="color:var(--text-2);font-size:90%;"
 <div class="traits">
   ${res.profile.traits.map(trait=>`<span>${trait.emoji_name?twemoji.parse(window.emoji_colons[`:${trait.emoji_name}:`]??'', twemojiConfig):''}${sanitizeHTML(trait.label)}</span>`).join('')}
 </div>
-<button disabled>Join</button>`;
+${server?`<button onclick="switchChannel('${res.guild.id}')">Go to server</button>`:'<button disabled>Join</button>'}`;
         });
       return `<div class="server-invite" id="si-${id}">
   Loading invite "${sanitizeHTML(embed.link)}"
@@ -593,7 +594,7 @@ function showThreads(threads) {
     return;
   }
   document.getElementById('threads').innerHTML = threads
-    .map(thr=>`<div onclick="switchChannel('${thr.guild_id}',false);setTop('${sanitizeHTML(thr.name)}', ${thr.type});switchMessage('${thr.id}',${thr.type})"">
+    .map(thr=>`<div onclick="switchChannel('${thr.guild_id}',false);setTop('${sanitizeHTML(thr.name)}', ${thr.type});switchMessage('${thr.id}',${thr.type})">
   ${thr.applied_tags?`<div>${thr.applied_tags}</div>`:''}
   <b>${thr.name}</b>
   <div>
