@@ -979,16 +979,14 @@ blockquote::before {
 .gallery:has(> :nth-child(3):last-child) { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
 .gallery:has(> :nth-child(3):last-child) > :first-child { grid-row: span 2; }
 
-/* 3+ */
-.gallery:has(> :nth-child(6):last-child), .gallery:has(> :nth-child(7):last-child), .gallery:has(> :nth-child(9):last-child), .gallery:has(> :nth-child(10):last-child), .gallery:has(> :nth-child(12):last-child), .gallery:has(> :nth-child(13):last-child), .gallery:has(> :nth-child(15):last-child), .gallery:has(> :nth-child(16):last-child) { grid-template-columns: repeat(3, 1fr); }
-
-/* 1 */
-.gallery:has(> :nth-child(7):last-child) > :first-child, .gallery:has(> :nth-child(10):last-child) > :first-child, .gallery:has(> :nth-child(13):last-child) > :first-child, .gallery:has(> :nth-child(16):last-child) > :first-child { aspect-ratio: 3 / 1; grid-column: 1 / -1; }
+/* 1? 3+ */
+.gallery:has(> :nth-child(3n + 7):last-child) > :first-child { aspect-ratio: 3 / 1; grid-column: 1 / -1; }
+.gallery:has(> :nth-child(3n + 6):last-child), .gallery:has(> :nth-child(3n + 7):last-child) { grid-template-columns: repeat(3, 1fr); }
 
 /* 2 3+ */
-.gallery:has(> :nth-child(5):last-child), .gallery:has(> :nth-child(8):last-child), .gallery:has(> :nth-child(11):last-child), .gallery:has(> :nth-child(14):last-child) { grid-template-columns: repeat(6, 1fr); }
-.gallery:has(> :nth-child(5):last-child) > *, .gallery:has(> :nth-child(8):last-child) > *, .gallery:has(> :nth-child(11):last-child) > *, .gallery:has(> :nth-child(14):last-child) > * { grid-column: span 2; }
-.gallery:has(> :nth-child(5):last-child) > :nth-child(-n + 2), .gallery:has(> :nth-child(8):last-child) > :nth-child(-n + 2), .gallery:has(> :nth-child(11):last-child) > :nth-child(-n + 2), .gallery:has(> :nth-child(14):last-child) > :nth-child(-n + 2) { grid-column: span 3; }
+.gallery:has(> :nth-child(3n + 5):last-child) { grid-template-columns: repeat(6, 1fr); }
+.gallery:has(> :nth-child(3n + 5):last-child) > * { grid-column: span 2; }
+.gallery:has(> :nth-child(3n + 5):last-child) > :nth-child(-n + 2) { grid-column: span 3; }
 
 #slash-bar {
   display: flex;
